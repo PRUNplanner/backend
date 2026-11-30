@@ -37,11 +37,11 @@ class _DetailResponse(Protocol):
 
 
 def _get(api_client: APIClient, user: User, url: str) -> _ListResponse:
-    return cast(_ListResponse, api_client.as_user(user).get(url))  # ty:ignore[unresolved-attribute]
+    return cast(_ListResponse, api_client.as_user(user).get(url))  # ty:ignore[missing-attribute]
 
 
 def _get_detail(api_client: APIClient, user: User, url: str) -> _DetailResponse:
-    return cast(_DetailResponse, api_client.as_user(user).get(url))  # ty:ignore[unresolved-attribute]
+    return cast(_DetailResponse, api_client.as_user(user).get(url))  # ty:ignore[missing-attribute]
 
 
 def _prime(api_client: APIClient, user: User, url: str) -> None:

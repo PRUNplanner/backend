@@ -13,6 +13,10 @@ from core.services import db_stats
 
 # propagate request_id/user_id into the tasks a request queues
 DJANGO_STRUCTLOG_CELERY_ENABLED = True
+# log the frontend's X-Request-ID / X-Correlation-ID (django-structlog 11 ignores them by default); the Axiom
+# client-error join needs them, and core.middleware.sanitize_trace_headers only lets UUIDs through
+DJANGO_STRUCTLOG_TRUST_UPSTREAM_REQUEST_ID = True
+DJANGO_STRUCTLOG_TRUST_UPSTREAM_CORRELATION_ID = True
 # expired tokens and bot 404s are routine; warning and error are kept for what needs a look
 DJANGO_STRUCTLOG_STATUS_4XX_LOG_LEVEL = logging.INFO
 

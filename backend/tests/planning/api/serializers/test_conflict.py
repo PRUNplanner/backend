@@ -78,7 +78,7 @@ def obj(resource: Resource, owner: User) -> Model:
 
 
 def _client(api_client: APIClient, user: User) -> APIClient:
-    return api_client.as_user(user)  # ty:ignore[unresolved-attribute]
+    return api_client.as_user(user)  # ty:ignore[missing-attribute]
 
 
 def _url(resource: Resource, obj: Model) -> str:

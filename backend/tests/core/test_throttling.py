@@ -27,7 +27,7 @@ class TestAuthenticatedUserRateThrottle:
     def test_request_241_of_a_user_is_throttled(
         self, api_client: APIClient, user_factory: Callable[..., User], locmem_cache: LocMemCache
     ) -> None:
-        client = api_client.as_user(user_factory())  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(user_factory())  # ty:ignore[missing-attribute]
         for _ in range(240):
             assert client.get(PROFILE).status_code == 200
 
@@ -75,7 +75,7 @@ class TestAuthenticatedUserRateThrottle:
     ) -> None:
         monkeypatch.setattr(AuthenticatedUserRateThrottle, 'THROTTLE_RATES', {'user': '2/min'})
         user = user_factory()
-        client = api_client.as_user(user)  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(user)  # ty:ignore[missing-attribute]
 
         with capture_logs() as logs:
             statuses = [client.get(PROFILE).status_code for _ in range(6)]
@@ -101,7 +101,7 @@ class TestAuthenticatedUserRateThrottle:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         monkeypatch.setattr(AuthenticatedUserRateThrottle, 'THROTTLE_RATES', {'user': '1/min'})
-        client = api_client.as_user(user_factory())  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(user_factory())  # ty:ignore[missing-attribute]
         client.get(PROFILE)
 
         response = client.get(PROFILE, HTTP_ORIGIN='https://prunplanner.org')

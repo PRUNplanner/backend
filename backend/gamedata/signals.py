@@ -23,5 +23,5 @@ def invalidate_user_storage_cache(sender: type[GameFIOPlayerData], instance: Gam
     if update_fields and GameFIOPlayerData.BOOKKEEPING_FIELDS.issuperset(update_fields):
         return  # refresh bookkeeping only, nothing the storage endpoint serves
 
-    user_id: int = instance.user_id  # type: ignore
+    user_id: int = instance.user_id
     CacheManager.invalidate_on_commit(STORAGE, user_id)

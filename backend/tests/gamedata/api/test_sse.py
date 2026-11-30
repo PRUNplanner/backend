@@ -9,7 +9,7 @@ from django.test import Client, RequestFactory
 from django.urls import reverse
 from drf_spectacular.generators import SchemaGenerator
 from gamedata.api import sse
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 from redis.exceptions import ConnectionError as RedisConnectionError
 from structlog.testing import capture_logs
 
@@ -81,7 +81,7 @@ async def open_stream(
 
 def stream(response: HttpResponseBase) -> AsyncGenerator[str]:
     assert isinstance(response, StreamingHttpResponse)
-    return response._iterator  # ty: ignore[unresolved-attribute]; the view's own generator, so a test can close it like a disconnect does
+    return response._iterator  # ty: ignore[missing-attribute]; the view's own generator, so a test can close it like a disconnect does
 
 
 class TestValidation:
@@ -194,7 +194,7 @@ class TestCaps:
 
 
 class TestPool:
-    def test_streams_share_one_pool(self, settings: SettingsWrapper) -> None:
+    def test_streams_share_one_pool(self, settings: Settings) -> None:
         settings.CACHES = {'default': {'LOCATION': 'redis://cache:6379/1'}}
         with patch.object(sse, '_redis_pool', None), patch.object(sse.aioredis.ConnectionPool, 'from_url') as from_url:
             clients = [REAL_REDIS() for _ in range(3)]
@@ -209,3 +209,11 @@ def test_stream_is_in_the_openapi_schema() -> None:
 
     assert 'text/event-stream' in operation['responses']['200']['content']
     assert [p['name'] for p in operation['parameters'] if p['in'] == 'query'] == ['channels']
+
+
+def test_pool_read_timeout_outlasts_the_xread_block(settings: Settings) -> None:
+    # redis-py 8 defaults socket_timeout to 5 s, the length of XREAD's block, so every idle read would time out
+    settings.CACHES = {'default': {**settings.CACHES['default'], 'LOCATION': 'redis://localhost:6379/0'}}
+    with patch.object(sse, '_redis_pool', None):
+        timeout = sse._pool().connection_kwargs['socket_timeout']
+    assert timeout > 5

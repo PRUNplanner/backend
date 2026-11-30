@@ -33,7 +33,10 @@ def _pool() -> aioredis.ConnectionPool:
     if _redis_pool is None:
         # a stream holds one connection; headroom for the slot claims of requests being opened
         _redis_pool = aioredis.ConnectionPool.from_url(
-            settings.CACHES['default']['LOCATION'], max_connections=MAX_STREAMS_PER_WORKER + 20
+            settings.CACHES['default']['LOCATION'],
+            max_connections=MAX_STREAMS_PER_WORKER + 20,
+            # above XREAD's 5 s block; redis-py 8 defaults to 5 s, which would time out every idle read
+            socket_timeout=15,
         )
     return _redis_pool
 
@@ -171,7 +174,11 @@ async def sse_stream_view(request: HttpRequest) -> HttpResponseBase:
 
             while True:
                 # XREAD expects a dict with { key: last_id }
-                events = await redis.xread(redis_keys, count=1, block=5000)
+                # the pool doesn't decode: stream names, ids and fields arrive as bytes
+                events = cast(
+                    list[tuple[bytes, list[tuple[bytes, dict[bytes, bytes]]]]],
+                    await redis.xread(redis_keys, count=1, block=5000),
+                )
 
                 if events:
                     for stream_name, messages in events:

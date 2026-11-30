@@ -132,7 +132,7 @@ def analytics_bulk_materialize_empire_snapshots():
             if PlanningEmpire.objects.filter(pk=empire.pk, modified_at=empire.modified_at).update(
                 needs_state_sync=False
             ):
-                cleared_users.add(empire.user_id)  # ty: ignore[unresolved-attribute]
+                cleared_users.add(empire.user_id)
 
             processed_count += 1
 

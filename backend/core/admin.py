@@ -169,7 +169,7 @@ class SummaryStripMixin:
         raise NotImplementedError
 
     def cached_summary(self, request: HttpRequest) -> Summary | None:
-        label = self.model._meta.label_lower  # ty: ignore[unresolved-attribute]
+        label = self.model._meta.label_lower  # ty: ignore[missing-attribute]
         key = f'admin:summary:{label}'
         # a cache outage only costs the caching, the strip is still built
         try:
@@ -281,7 +281,7 @@ class AutomationAdminMixin[M: CeleryAutomationModel]:
 
     @action(description='Reset & retry', url_path='detail-reset-and-retry', icon='restart_alt')
     def action_detail_reset_and_retry(self, request: HttpRequest, object_id: str) -> HttpResponse:
-        model = self.model  # ty: ignore[unresolved-attribute]
+        model = self.model  # ty: ignore[missing-attribute]
         queryset = model.objects.filter(pk=object_id)
         obj = queryset.first()
         if obj is not None:
@@ -293,7 +293,7 @@ class AutomationAdminMixin[M: CeleryAutomationModel]:
 
     def get_summary(self, request: HttpRequest) -> Summary:
         """Strip shared by automation admins: freshness, stuck, failed, oldest refresh and the status split."""
-        model = self.model  # ty: ignore[unresolved-attribute]
+        model = self.model  # ty: ignore[missing-attribute]
         now = timezone.now()
         stats = model.objects.aggregate(
             total=Count('pk'),
@@ -342,7 +342,7 @@ class AutomationAdminMixin[M: CeleryAutomationModel]:
 
     def _last_refreshed_order(self) -> str:
         # changelist sort parameter: ascending on the last-refreshed column
-        columns = list(self.list_display)  # ty: ignore[unresolved-attribute]
+        columns = list(self.list_display)  # ty: ignore[missing-attribute]
         return str(columns.index('automation_last_refreshed_at') + 1)
 
     def automation_facts(self, obj: CeleryAutomationModel) -> list[Fact]:

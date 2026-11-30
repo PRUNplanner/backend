@@ -16,6 +16,7 @@ from celery.beat import Scheduler
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from redis import Redis
+from redis.typing import EncodableT, FieldT
 
 if TYPE_CHECKING:
     from django_celery_beat.models import PeriodicTask
@@ -55,7 +56,7 @@ def day_key(name: str, day: date, outcome: str) -> str:
 def record(name: str, *, ok: bool, error: str | None = None, runtime_ms: int | None = None) -> None:
     try:
         now = timezone.now()
-        fields: dict[str, str | int] = {'last_success_at' if ok else 'last_failure_at': now.isoformat()}
+        fields: dict[FieldT, EncodableT] = {'last_success_at' if ok else 'last_failure_at': now.isoformat()}
         if not ok:
             fields['last_error'] = (error or '')[:ERROR_MAX_CHARS]
         if runtime_ms is not None:

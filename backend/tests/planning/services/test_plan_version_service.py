@@ -391,4 +391,4 @@ def test_restoring_a_version_pruned_while_waiting_for_the_lock(plan: PlanningPla
 
     newest = PlanningPlanVersion.objects.filter(plan=plan).order_by('-created_at').first()
     assert newest is not None
-    assert (newest.kind, newest.source_version_id) == (PlanVersionKind.RESTORE, None)  # ty: ignore[unresolved-attribute]
+    assert (newest.kind, newest.source_version_id) == (PlanVersionKind.RESTORE, None)

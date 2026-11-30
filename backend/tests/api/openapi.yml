@@ -4000,10 +4000,13 @@ components:
           type: string
           readOnly: true
         email:
-          type: string
-          format: email
           nullable: true
-          maxLength: 254
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
         prun_username:
           type: string
           nullable: true
@@ -6463,10 +6466,13 @@ components:
           type: string
           readOnly: true
         email:
-          type: string
-          format: email
           nullable: true
-          maxLength: 254
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
         prun_username:
           type: string
           nullable: true
@@ -6534,9 +6540,12 @@ components:
           writeOnly: true
           minLength: 8
         email:
-          type: string
-          format: email
           nullable: true
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
         planet_id:
           type: string
           writeOnly: true
