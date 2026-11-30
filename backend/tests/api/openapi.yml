@@ -180,9 +180,11 @@ paths:
           - CI1
           - IC1
           - NC1
+          - CI2
+          - NC2
           - UNIVERSE
           type: string
-          x-spec-enum-id: 7826e655ee20e313
+          x-spec-enum-id: 9153726ae0c4c4bd
           minLength: 1
         description: |-
           Default all exchanges
@@ -191,6 +193,8 @@ paths:
           * `CI1` - CI1
           * `IC1` - IC1
           * `NC1` - NC1
+          * `CI2` - CI2
+          * `NC2` - NC2
           * `UNIVERSE` - UNIVERSE
       - in: query
         name: since
@@ -239,9 +243,11 @@ paths:
           - CI1
           - IC1
           - NC1
+          - CI2
+          - NC2
           - UNIVERSE
           type: string
-          x-spec-enum-id: 7826e655ee20e313
+          x-spec-enum-id: 9153726ae0c4c4bd
           minLength: 1
         description: |-
           Default all exchanges
@@ -250,6 +256,8 @@ paths:
           * `CI1` - CI1
           * `IC1` - IC1
           * `NC1` - NC1
+          * `CI2` - CI2
+          * `NC2` - NC2
           * `UNIVERSE` - UNIVERSE
       - in: query
         name: since
@@ -2416,6 +2424,14 @@ components:
           - CI1_BID
           - IC1_ASK
           - IC1_BID
+          - CI2_7D
+          - CI2_30D
+          - CI2_ASK
+          - CI2_BID
+          - NC2_7D
+          - NC2_30D
+          - NC2_ASK
+          - NC2_BID
           title: Exchange
           type: string
       required:
@@ -4408,6 +4424,14 @@ components:
             - CI1_BID
             - IC1_ASK
             - IC1_BID
+            - CI2_7D
+            - CI2_30D
+            - CI2_ASK
+            - CI2_BID
+            - NC2_7D
+            - NC2_30D
+            - NC2_ASK
+            - NC2_BID
             type: string
           - enum:
             - CUSTOM

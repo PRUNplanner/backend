@@ -313,6 +313,11 @@ class TestExchangeCXPCViewSet:
         assert response_exchange.status_code == 200
         assert len(response_exchange.data) == 3
 
+        for code in ['CI2', 'NC2']:
+            exchange_cxpc_factory(ticker='DW', exchange_code=code, _quantity=2)
+            url_ci2 = reverse('data:cxpc-market-data-full', kwargs={'ticker': 'DW', 'exchange_code': code})
+            assert len(api_client.get(url_ci2).data) == 2
+
         url_wrong = reverse('data:cxpc-market-data-full', kwargs={'ticker': 'DW', 'exchange_code': 'foo'})
         response_wrong = api_client.get(url_wrong)
         assert response_wrong.status_code == 400
@@ -486,6 +491,15 @@ class TestCXPCDaily:
         assert body['exchange'] is None
         assert {r['exchange_code'] for r in body['rows']} == {'AI1', 'IC1', 'UNIVERSE'}
         assert len(body['rows']) == 7 * 4
+
+    @pytest.mark.parametrize('exchange', ['CI2', 'NC2'])
+    def test_ci2_and_nc2_are_accepted(self, api_client, exchange_cxpc_factory, exchange):
+        exchange_cxpc_factory(ticker='RAT', exchange_code=exchange, date_epoch=_today())
+
+        body = api_client.get(self.URL, {'days': 7, 'exchange': exchange}).json()
+
+        assert body['exchange'] == exchange
+        assert [r['exchange_code'] for r in body['rows']] == [exchange]
 
     def test_until_bounds_the_range(self, api_client, exchange_cxpc_factory):
         for offset in range(3):

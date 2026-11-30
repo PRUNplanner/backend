@@ -8,7 +8,15 @@ from pydantic import ValidationError
 
 CURRENCY = 'ȼ'
 
-_EXCHANGE_NAMES = {'AI1': 'AI1', 'CI1': 'CI1', 'IC1': 'IC1', 'NC1': 'NC1', 'UNIVERSE': 'Universe'}
+_EXCHANGE_NAMES = {
+    'AI1': 'AI1',
+    'CI1': 'CI1',
+    'IC1': 'IC1',
+    'NC1': 'NC1',
+    'CI2': 'CI2',
+    'NC2': 'NC2',
+    'UNIVERSE': 'Universe',
+}
 _BASIS_NAMES = {'7D': '7-day average', '30D': '30-day average', 'ASK': 'ask', 'BID': 'bid'}
 
 # the planet's COGC program as players say it

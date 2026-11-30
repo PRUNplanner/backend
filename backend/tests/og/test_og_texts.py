@@ -87,6 +87,7 @@ def test_plan_data_facts_parses_recipe_ids() -> None:
         ('CI1_30D', 'CI1 30-day average'),
         ('UNIVERSE_7D', 'Universe 7-day average'),
         ('AI1_ASK', 'AI1 ask'),
+        ('NC2_BID', 'NC2 bid'),
         ('CUSTOM', 'own prices'),
         (None, None),
         ('XX_7D', None),

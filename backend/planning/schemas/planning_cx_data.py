@@ -23,6 +23,14 @@ CX_EXCHANGES = Literal[
     'CI1_BID',
     'IC1_ASK',
     'IC1_BID',
+    'CI2_7D',
+    'CI2_30D',
+    'CI2_ASK',
+    'CI2_BID',
+    'NC2_7D',
+    'NC2_30D',
+    'NC2_ASK',
+    'NC2_BID',
 ]
 
 
@@ -50,14 +58,12 @@ class CXExchangePreference_Legacy(BaseModel):
             # ['PP7D', 'SYMBOL'] or ['PP30D', 'SYMBOL']
             parts = v.split('_')
             period = parts[0].replace('PP', '')
-            symbol = parts[1].replace('2', '1')  # only do AI1, NC1, CI1 or IC1
-            return f'{symbol}_{period}'
+            return f'{parts[1]}_{period}'
 
         prefixes = ['AI1', 'NC1', 'CI1', 'IC1', 'NC2', 'CI2']
         for p in prefixes:
             if v.startswith(p):
-                normalized_p = p.replace('2', '1')
-                return f'{normalized_p}_7D'
+                return f'{p}_7D'
 
         return v
 
