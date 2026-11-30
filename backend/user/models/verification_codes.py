@@ -30,7 +30,7 @@ class VerificationCode(models.Model):
     user = models.ForeignKey('user.User', on_delete=models.CASCADE, related_name='verification_codes')
     # the code is derived from this and SECRET_KEY, so neither the DB nor a task argument holds it
     secret = models.CharField(max_length=32, default=new_code_secret, editable=False)
-    purpose = models.CharField(max_length=20, choices=VerificationeCodeChoices)
+    purpose = models.CharField(max_length=20, choices=VerificationeCodeChoices.choices)
     created_at = models.DateTimeField(auto_now_add=True)
     is_used = models.BooleanField(default=False)
 
@@ -50,7 +50,7 @@ class VerificationCode(models.Model):
 
     @property
     def code(self) -> str:
-        digest = salted_hmac('verification-code', self.secret).digest()
+        digest = salted_hmac('verification-code', self.secret, algorithm='sha1').digest()
         return ''.join(CODE_CHARS[b % len(CODE_CHARS)] for b in digest[:CODE_LENGTH])
 
     @property

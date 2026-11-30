@@ -51,7 +51,7 @@ def plan(owner: User) -> PlanningPlan:
 
 @pytest.fixture
 def client(api_client: APIClient, owner: User) -> APIClient:
-    return api_client.as_user(owner)  # ty:ignore[unresolved-attribute]
+    return api_client.as_user(owner)  # ty:ignore[missing-attribute]
 
 
 def detail(plan: PlanningPlan) -> str:
@@ -686,7 +686,7 @@ class TestAccess:
     ) -> None:
         version = plan_version_service.record_created(plan)
         draft = plan_version_service.save_draft(plan, snapshot(plan), plan.modified_at)
-        client = api_client.as_user(baker.make(User))  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(baker.make(User))  # ty:ignore[missing-attribute]
 
         response = getattr(client, method)(url(plan, version), payload(), format='json')
 
@@ -699,7 +699,7 @@ class TestAccess:
     ) -> None:
         version = plan_version_service.record_created(plan)
         baker.make('planning.PlanningShared', user=plan.user, plan=plan)
-        client = api_client.as_user(baker.make(User))  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(baker.make(User))  # ty:ignore[missing-attribute]
 
         assert getattr(client, method)(url(plan, version), payload(), format='json').status_code == 404
 

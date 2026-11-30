@@ -9,7 +9,7 @@ class WebhookSenderChoices(models.TextChoices):
 
 class GlobalConfigWebhook(models.Model):
     path = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
-    sender = models.CharField(max_length=100, choices=WebhookSenderChoices)
+    sender = models.CharField(max_length=100, choices=WebhookSenderChoices.choices)
     is_active = models.BooleanField(default=True)
 
     # statistics

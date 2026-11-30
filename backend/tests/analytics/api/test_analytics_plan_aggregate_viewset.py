@@ -33,7 +33,7 @@ class TestAnalyticsPlanAggregateViewSetAccess:
         planet = planet_factory(planet_natural_id='OT-580b')
         user = user_factory()
 
-        response = api_client.as_user(user).get(_detail_url(planet.planet_natural_id))  # ty:ignore[unresolved-attribute]
+        response = api_client.as_user(user).get(_detail_url(planet.planet_natural_id))  # ty:ignore[missing-attribute]
 
         assert response.status_code == 200
 

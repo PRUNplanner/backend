@@ -153,7 +153,7 @@ class TestEmailSignals:
         user = _with_email('pilot@example.com', verified=True)
 
         with django_capture_on_commit_callbacks() as callbacks:
-            user._migration_in_progress = True  # ty:ignore[unresolved-attribute]
+            user._migration_in_progress = True  # ty:ignore[missing-attribute]
             user.email = None
             user.save()
 

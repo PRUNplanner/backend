@@ -22,7 +22,7 @@ class EmpireStateService:
             empire_state=empire.empire_state, needs_state_sync=True, modified_at=empire.modified_at
         )
         if not was_pending:
-            CacheManager.invalidate_on_commit(PLANNING, empire.user_id)  # ty: ignore[unresolved-attribute]
+            CacheManager.invalidate_on_commit(PLANNING, empire.user_id)
 
     @staticmethod
     def sync_snapshot(empire: PlanningEmpire) -> None:

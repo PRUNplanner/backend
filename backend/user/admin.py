@@ -126,8 +126,7 @@ class UserEmpiresSection(TableSection):
 
 class UserPlanInline(ReadOnlyAdminMixin, TabularInline):
     model = PlanningPlan
-    fields = ['plan_name', 'planet_natural_id', 'modified_at']
-    readonly_fields = fields
+    fields = readonly_fields = ('plan_name', 'planet_natural_id', 'modified_at')
     extra = 0
     can_delete = False
     show_change_link = True
@@ -139,8 +138,7 @@ class UserPlanInline(ReadOnlyAdminMixin, TabularInline):
 
 class UserEmpireInline(ReadOnlyAdminMixin, TabularInline):
     model = PlanningEmpire
-    fields = ['empire_name', 'empire_faction', 'needs_state_sync', 'modified_at']
-    readonly_fields = fields
+    fields = readonly_fields = ('empire_name', 'empire_faction', 'needs_state_sync', 'modified_at')
     extra = 0
     can_delete = False
     show_change_link = True
@@ -152,8 +150,7 @@ class UserEmpireInline(ReadOnlyAdminMixin, TabularInline):
 
 class UserCXInline(ReadOnlyAdminMixin, TabularInline):
     model = PlanningCX
-    fields = ['cx_name', 'modified_at']
-    readonly_fields = fields
+    fields = readonly_fields = ('cx_name', 'modified_at')
     extra = 0
     can_delete = False
     show_change_link = True
@@ -165,8 +162,7 @@ class UserCXInline(ReadOnlyAdminMixin, TabularInline):
 
 class UserAPIKeyInline(ReadOnlyAdminMixin, TabularInline):
     model = UserAPIKey
-    fields = ['name', 'prefix', 'scope', 'created', 'last_used', 'revoked']
-    readonly_fields = fields
+    fields = readonly_fields = ('name', 'prefix', 'scope', 'created', 'last_used', 'revoked')
     extra = 0
     can_delete = False
     tab = True
@@ -228,7 +224,7 @@ class UserAdmin(SummaryStripMixin, ChangeHeaderMixin[User], BaseUserAdmin, Model
     ]
     actions_detail = ['action_detail_clear_fio']
 
-    def save_model(self, request: HttpRequest, obj: User, form: Form, change: bool) -> None:  # ty: ignore[invalid-method-override]
+    def save_model(self, request: HttpRequest, obj: User, form: Form, change: bool) -> None:  # ty: ignore[incompatible-method-override]
         # unticking is_active ends the sessions like the Deactivate action, so ticking it again doesn't revive them
         if change and 'is_active' in form.changed_data and not obj.is_active:
             obj.cut_off_tokens()

@@ -29,7 +29,7 @@ class TestAnalyticsMarketInsightViewSetAccess:
     def test_authenticated_access_also_succeeds(self, api_client: APIClient, user_factory: Callable[..., User]) -> None:
         user = user_factory()
 
-        response = api_client.as_user(user).get(_url())  # ty:ignore[unresolved-attribute]
+        response = api_client.as_user(user).get(_url())  # ty:ignore[missing-attribute]
 
         assert response.status_code == 200
 

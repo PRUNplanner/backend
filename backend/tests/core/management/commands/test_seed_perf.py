@@ -13,7 +13,7 @@ from gamedata.models import GameExchange, GameExchangeCXPC, GameMaterial, GamePl
 from gamedata.services.fio_refresh import fio_connection, request_fio_refresh
 from planning.models import PlanningCX, PlanningEmpire, PlanningEmpirePlan, PlanningPlan
 from planning.schemas.latest_schemas import LATEST_SCHEMA
-from pytest_django.fixtures import SettingsWrapper
+from pytest_django import Settings
 from user.models import User
 
 # on Postgres the seeding refreshes the real exchange analytics view
@@ -28,7 +28,7 @@ def _allow_flush() -> None:
 
 
 @pytest.fixture
-def perf_mode(settings: SettingsWrapper) -> SettingsWrapper:
+def perf_mode(settings: Settings) -> Settings:
     settings.PERF_MODE = True
     return settings
 
@@ -40,7 +40,7 @@ class TestSeedPerf:
 
         assert not User.objects.exists()
 
-    def test_seeds_the_requested_scale(self, perf_mode: SettingsWrapper, tmp_path: Path) -> None:
+    def test_seeds_the_requested_scale(self, perf_mode: Settings, tmp_path: Path) -> None:
         targets_path = tmp_path / 'targets.json'
         scale = SCALES['tiny']
 
@@ -58,13 +58,13 @@ class TestSeedPerf:
         assert PlanningPlan.objects.filter(user=power_user).count() == scale.max_plans_per_user * 3
         assert power_user.check_password(orjson.loads(targets_path.read_bytes())['password'])
 
-    def test_plans_match_the_current_plan_schema(self, perf_mode: SettingsWrapper) -> None:
+    def test_plans_match_the_current_plan_schema(self, perf_mode: Settings) -> None:
         call_command('seed_perf', '--scale', 'tiny')
 
         for plan in PlanningPlan.objects.all():
             LATEST_SCHEMA['PLANNING_DATA'].model_validate(plan.plan_data)
 
-    def test_one_planet_passes_the_planet_insights_thresholds(self, perf_mode: SettingsWrapper) -> None:
+    def test_one_planet_passes_the_planet_insights_thresholds(self, perf_mode: Settings) -> None:
         call_command('seed_perf', '--scale', 'tiny')
 
         aggregate = AnalyticsPlanAggregate.objects.get(total_users__gte=10)
@@ -74,7 +74,7 @@ class TestSeedPerf:
         # the frontend rejects a plan without a COGC value
         assert not PlanningPlan.objects.filter(plan_cogc='').exists()
 
-    def test_cx_data_has_every_field_of_the_current_cx_schema(self, perf_mode: SettingsWrapper) -> None:
+    def test_cx_data_has_every_field_of_the_current_cx_schema(self, perf_mode: Settings) -> None:
         # the API returns cx_data as stored, and the frontend requires every field
         call_command('seed_perf', '--scale', 'tiny')
 
@@ -84,7 +84,7 @@ class TestSeedPerf:
             assert set(cx.cx_data) == fields
             LATEST_SCHEMA['CX_DATA'].model_validate(cx.cx_data)
 
-    def test_power_user_has_fio_storage_for_its_plan_planets(self, perf_mode: SettingsWrapper, api_client) -> None:
+    def test_power_user_has_fio_storage_for_its_plan_planets(self, perf_mode: Settings, api_client) -> None:
         # the FIO Burn and Repair pages need storage data to show anything in the e2e stack
         call_command('seed_perf', '--scale', 'tiny')
 
@@ -107,7 +107,7 @@ class TestSeedPerf:
         amounts = {i['MaterialAmount'] for s in stored.values() for i in s['StorageItems']}
         assert len(amounts) > 5  # spread over red, yellow, fine and beyond the burn axis
 
-    def test_same_seed_gives_same_targets(self, perf_mode: SettingsWrapper, tmp_path: Path) -> None:
+    def test_same_seed_gives_same_targets(self, perf_mode: Settings, tmp_path: Path) -> None:
         first, second = tmp_path / 'first.json', tmp_path / 'second.json'
 
         call_command('seed_perf', '--scale', 'tiny', '--seed', '7', '--targets-out', str(first))
@@ -116,7 +116,7 @@ class TestSeedPerf:
 
         assert first.read_bytes() == second.read_bytes()
 
-    def test_refuses_to_seed_twice_without_flush(self, perf_mode: SettingsWrapper) -> None:
+    def test_refuses_to_seed_twice_without_flush(self, perf_mode: Settings) -> None:
         call_command('seed_perf', '--scale', 'tiny')
 
         with pytest.raises(CommandError, match='--flush'):
@@ -126,7 +126,7 @@ class TestSeedPerf:
 @pytest.mark.usefixtures('locmem_cache')  # the FIO importers purge cache patterns
 class TestSeedPerfFromSnapshot:
     def test_loads_the_snapshot_through_the_importers(
-        self, perf_mode: SettingsWrapper, snapshot_path: Path, tmp_path: Path
+        self, perf_mode: Settings, snapshot_path: Path, tmp_path: Path
     ) -> None:
         targets_path = tmp_path / 'targets.json'
 
@@ -149,9 +149,7 @@ class TestSeedPerfFromSnapshot:
         assert targets['source'] == 'snapshot'
         assert targets['planet_names'] == ['Montem']
 
-    def test_plans_use_real_planets_buildings_and_recipes(
-        self, perf_mode: SettingsWrapper, snapshot_path: Path
-    ) -> None:
+    def test_plans_use_real_planets_buildings_and_recipes(self, perf_mode: Settings, snapshot_path: Path) -> None:
         call_command('seed_perf', '--scale', 'tiny', '--source', 'snapshot', '--snapshot', str(snapshot_path))
 
         recipe_ids = {f'{r.building_ticker}#{r.recipe_name}' for r in GameRecipe.objects.all()}
@@ -163,7 +161,7 @@ class TestSeedPerfFromSnapshot:
                 assert {r['recipeid'] for r in building['active_recipes']} <= recipe_ids
 
     def test_real_price_history_replaces_the_fake_one_for_sampled_tickers(
-        self, perf_mode: SettingsWrapper, snapshot_path: Path
+        self, perf_mode: Settings, snapshot_path: Path
     ) -> None:
         call_command('seed_perf', '--scale', 'tiny', '--source', 'snapshot', '--snapshot', str(snapshot_path))
 
@@ -173,7 +171,7 @@ class TestSeedPerfFromSnapshot:
         assert GameExchangeCXPC.objects.filter(ticker='DW', exchange_code='NC1').count() == SCALES['tiny'].cxpc_days
 
     def test_runs_the_analytics_aggregation(
-        self, perf_mode: SettingsWrapper, snapshot_path: Path, monkeypatch: pytest.MonkeyPatch
+        self, perf_mode: Settings, snapshot_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         # tiny has too few plans per planet for the production threshold
         monkeypatch.setattr(PlanInsightAggregatorService, 'MIN_PLANS_THRESHOLD', 1)
@@ -187,9 +185,7 @@ class TestSeedPerfFromSnapshot:
         assert AnalyticsEmpireMaterialSnapshot.objects.filter(production__gt=0).exists()
         assert not PlanningEmpire.objects.filter(needs_state_sync=True).exists()
 
-    def test_same_seed_gives_same_targets(
-        self, perf_mode: SettingsWrapper, snapshot_path: Path, tmp_path: Path
-    ) -> None:
+    def test_same_seed_gives_same_targets(self, perf_mode: Settings, snapshot_path: Path, tmp_path: Path) -> None:
         first, second = tmp_path / 'first.json', tmp_path / 'second.json'
         args = ['seed_perf', '--scale', 'tiny', '--source', 'snapshot', '--snapshot', str(snapshot_path)]
 
@@ -200,7 +196,7 @@ class TestSeedPerfFromSnapshot:
         assert first.read_bytes() == second.read_bytes()
 
     def test_auto_uses_the_snapshot_when_there_is_one(
-        self, perf_mode: SettingsWrapper, snapshot_path: Path, tmp_path: Path
+        self, perf_mode: Settings, snapshot_path: Path, tmp_path: Path
     ) -> None:
         targets_path = tmp_path / 'targets.json'
 
@@ -213,7 +209,7 @@ class TestSeedPerfFromSnapshot:
 
 
 class TestSeedPerfFallback:
-    def test_auto_falls_back_to_fake_game_data(self, perf_mode: SettingsWrapper, tmp_path: Path) -> None:
+    def test_auto_falls_back_to_fake_game_data(self, perf_mode: Settings, tmp_path: Path) -> None:
         targets_path = tmp_path / 'targets.json'
 
         call_command(
@@ -224,13 +220,13 @@ class TestSeedPerfFallback:
         assert orjson.loads(targets_path.read_bytes())['source'] == 'fake'
         assert GameMaterial.objects.count() == SCALES['tiny'].materials
 
-    def test_source_snapshot_requires_the_file(self, perf_mode: SettingsWrapper, tmp_path: Path) -> None:
+    def test_source_snapshot_requires_the_file(self, perf_mode: Settings, tmp_path: Path) -> None:
         with pytest.raises(CommandError, match='perf_snapshot'):
             call_command('seed_perf', '--source', 'snapshot', '--snapshot', str(tmp_path / 'missing.json.gz'))
 
         assert not User.objects.exists()
 
-    def test_fake_plans_reference_seeded_recipes(self, perf_mode: SettingsWrapper) -> None:
+    def test_fake_plans_reference_seeded_recipes(self, perf_mode: Settings) -> None:
         call_command('seed_perf', '--scale', 'tiny', '--source', 'fake')
 
         recipe_ids = {f'{r.building_ticker}#{r.recipe_name}' for r in GameRecipe.objects.all()}

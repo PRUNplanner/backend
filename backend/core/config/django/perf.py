@@ -12,7 +12,7 @@ from .base import *  # noqa: F403
 
 PERF_MODE = True
 
-DEBUG = False  # ty:ignore[invalid-assignment]
+DEBUG = False
 
 # testserver: perf_bench drives the app through django.test.Client
 ALLOWED_HOSTS = [*settings.django_allowed_hosts.split(','), 'testserver']
@@ -47,4 +47,4 @@ REST_FRAMEWORK = {
     },
 }
 
-EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'  # ty:ignore[invalid-assignment]
+EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'

@@ -549,7 +549,7 @@ class TestGameStorageCacheHeaders:
             ship_data=fio_ship_data,
         )
 
-        response = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[unresolved-attribute]
+        response = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[missing-attribute]
 
         assert response.status_code == 200
         assert 'private' in response['Cache-Control']
@@ -576,7 +576,7 @@ class TestGameStorageViewSet:
             ship_data=fio_ship_data,
         )
 
-        response = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[unresolved-attribute]
+        response = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[missing-attribute]
 
         assert response.status_code == 200
         planets = response.data['storage_data']['planets'].values()
@@ -598,7 +598,7 @@ class TestGameStorageViewSet:
             ship_data=fio_ship_data,
         )
 
-        response = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[unresolved-attribute]
+        response = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[missing-attribute]
 
         assert response.status_code == 200
         sites = response.data['sites_data']
@@ -948,7 +948,7 @@ class TestGameStorageThrottle:
     def test_storage_routes_share_30_a_minute(
         self, api_client: APIClient, user_factory: Callable[..., User], locmem_cache: LocMemCache
     ) -> None:
-        client = api_client.as_user(user_factory())  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(user_factory())  # ty:ignore[missing-attribute]
         urls = [reverse(f'data:storage-{name}') for name in ('retrieve', 'rows', 'csv')]
         # no FIO data: 404, which still counts
         for i in range(30):
@@ -977,7 +977,7 @@ class TestGameStorageRowsViewSet:
         return user
 
     def test_rows_match_storage_endpoint(self, api_client: APIClient, storage_user: User) -> None:
-        client = api_client.as_user(storage_user)  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(storage_user)  # ty:ignore[missing-attribute]
         storage = client.get(reverse('data:storage-retrieve')).data['storage_data']
 
         response = client.get(reverse('data:storage-rows'))
@@ -996,7 +996,7 @@ class TestGameStorageRowsViewSet:
         assert all(r['ticker'] for r in rows)
 
     def test_csv_matches_json_rows(self, api_client: APIClient, storage_user: User) -> None:
-        client = api_client.as_user(storage_user)  # ty:ignore[unresolved-attribute]
+        client = api_client.as_user(storage_user)  # ty:ignore[missing-attribute]
         rows = client.get(reverse('data:storage-rows')).data['rows']
 
         response = client.get(reverse('data:storage-csv'))
@@ -1027,13 +1027,13 @@ class TestGameStorageRowsViewSet:
             ship_data=fio_ship_data,
         )
 
-        rows = api_client.as_user(user).get(reverse('data:storage-rows')).data['rows']  # ty:ignore[unresolved-attribute]
+        rows = api_client.as_user(user).get(reverse('data:storage-rows')).data['rows']  # ty:ignore[missing-attribute]
 
         assert all(r['ticker'] is not None for r in rows)
 
     @pytest.mark.parametrize('route', ['data:storage-rows', 'data:storage-csv'])
     def test_no_fio_data_is_404(self, api_client: APIClient, user_factory: Callable[..., User], route: str) -> None:
-        response = api_client.as_user(user_factory()).get(reverse(route))  # ty:ignore[unresolved-attribute]
+        response = api_client.as_user(user_factory()).get(reverse(route))  # ty:ignore[missing-attribute]
 
         assert response.status_code == 404
 
@@ -1057,7 +1057,7 @@ class TestGameStorageRowsViewSet:
         assert body.startswith('location,storage_type,storage_name,ticker,amount,updated_at\r\n')
 
     def test_csv_accepts_text_csv(self, api_client: APIClient, storage_user: User) -> None:
-        response = api_client.as_user(storage_user).get(  # ty:ignore[unresolved-attribute]
+        response = api_client.as_user(storage_user).get(  # ty:ignore[missing-attribute]
             reverse('data:storage-csv'), HTTP_ACCEPT='text/csv'
         )
 
@@ -1239,7 +1239,7 @@ class TestEdgeCacheControl:
             ship_data=fio_ship_data,
         )
 
-        storage = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[unresolved-attribute]
+        storage = api_client.as_user(user).get(reverse('data:storage-retrieve'))  # ty:ignore[missing-attribute]
         error = api_client.get(reverse('data:cxpc-sparklines', kwargs={'exchange_code': 'XX1'}))
 
         assert storage.status_code == 200

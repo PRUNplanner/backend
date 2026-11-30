@@ -14,7 +14,7 @@ from core.admin import (
 from core.admin_charts import Chart, Fact, Summary, bar, fold_other
 from core.env import settings
 from django.contrib import admin, messages
-from django.db.models import Count, JSONField, Prefetch, Q, QuerySet, Sum
+from django.db.models import Count, Field, JSONField, Prefetch, Q, QuerySet, Sum
 from django.forms import Form
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
@@ -26,6 +26,7 @@ from unfold.admin import ModelAdmin, TabularInline
 from unfold.contrib.filters.admin import ChoicesDropdownFilter, RangeDateTimeFilter
 from unfold.decorators import action
 from unfold.sections import TableSection
+from user.models import User
 
 from planning.models import (
     PlanningCX,
@@ -39,8 +40,8 @@ from planning.models import (
 from planning.services import plan_version_service
 
 NEW_PLANS_CHART_DAYS = 90
-JSON_WIDGETS = {JSONField: {'widget': JSONEditorWidget}}
-CREATED_MODIFIED_FILTERS = [('created_at', RangeDateTimeFilter), ('modified_at', RangeDateTimeFilter)]
+JSON_WIDGETS: dict[type[Field], dict[str, object]] = {JSONField: {'widget': JSONEditorWidget}}
+CREATED_MODIFIED_FILTERS = (('created_at', RangeDateTimeFilter), ('modified_at', RangeDateTimeFilter))
 # the columns a plan list or link label needs; never plan_data
 PLAN_LIST_FIELDS = ('uuid', 'user_id', 'plan_name', 'planet_natural_id', 'modified_at')
 
@@ -95,8 +96,7 @@ class PlanningEmpireInline(TabularInline):
 
 class PlanningPlanVersionInline(TabularInline):
     model = PlanningPlanVersion
-    fields = ['created_at', 'kind', 'name', 'data_bytes', 'restore']
-    readonly_fields = fields
+    fields = readonly_fields = ('created_at', 'kind', 'name', 'data_bytes', 'restore')
     extra = 0
     tab = True
     can_delete = False
@@ -146,7 +146,7 @@ class PlanningPlanAdmin(SummaryStripMixin, ChangeHeaderMixin[PlanningPlan], Mode
     def get_queryset(self, request: HttpRequest) -> QuerySet[PlanningPlan]:
         return super().get_queryset(request).defer('plan_data')
 
-    def save_model(  # ty: ignore[invalid-method-override]
+    def save_model(  # ty: ignore[incompatible-method-override]
         self, request: HttpRequest, obj: PlanningPlan, form: Form, change: bool
     ) -> None:
         if not change:
@@ -157,7 +157,7 @@ class PlanningPlanAdmin(SummaryStripMixin, ChangeHeaderMixin[PlanningPlan], Mode
         super().save_model(request, obj, form, change)
         plan_version_service.record_save(obj, before=before, kind=PlanVersionKind.ADMIN, keep_draft=True)
         if 'user' in form.changed_data:
-            plan_version_service.change_owner(obj, old_user_id=before.user_id)  # ty: ignore[unresolved-attribute]
+            plan_version_service.change_owner(obj, old_user_id=before.user_id)
 
     def get_summary(self, request: HttpRequest) -> Summary:
         total = PlanningPlan.objects.count()
@@ -243,7 +243,8 @@ class PlanningPlanVersionAdmin(ReadOnlyAdminMixin, ModelAdmin):
 
     def has_restore_permission(self, request: HttpRequest, object_id: str | None = None) -> bool:
         # a method, not a dotted name: Unfold's system check queries those, and checks run before migrate
-        return request.user.has_perm('planning.change_planningplan')  # ty: ignore[unresolved-attribute]
+        user = request.user
+        return isinstance(user, User) and user.has_perm('planning.change_planningplan')
 
     @action(
         description='Restore this version',
@@ -345,7 +346,7 @@ class PlanningEmpireAdmin(SummaryStripMixin, ChangeHeaderMixin[PlanningEmpire], 
             {
                 'label': 'Owner',
                 'value': str(obj.user),
-                'href': reverse('admin:user_user_change', args=[obj.user_id]),  # ty: ignore[unresolved-attribute]
+                'href': reverse('admin:user_user_change', args=[obj.user_id]),
             },
             {
                 'label': 'CX preference',

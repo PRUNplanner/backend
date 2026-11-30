@@ -103,11 +103,11 @@ PLANET_CHECKLIST = {
 def _validate_signup_password(value: str, field: serializers.Field) -> None:
     # a field validator (its errors come with min_length's), against an unsaved user, so the similarity
     # validator compares with the chosen username and email
-    data = field.parent.initial_data  # ty:ignore[unresolved-attribute]
+    data = field.parent.initial_data if field.parent is not None else {}
     password_validation.validate_password(value, User(username=data.get('username'), email=data.get('email')))
 
 
-_validate_signup_password.requires_context = True  # ty:ignore[unresolved-attribute]
+_validate_signup_password.requires_context = True  # ty:ignore[missing-attribute]
 
 
 class UserRegisterSerializer(serializers.ModelSerializer):

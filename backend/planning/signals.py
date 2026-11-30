@@ -18,7 +18,7 @@ def invalidate_user_planning_caches(
     **kwargs: object,
 ) -> None:
     # get ids without additional db lookups
-    user_id: int = instance.user_id  # type: ignore
+    user_id: int = instance.user_id
 
     CacheManager.invalidate_on_commit(PLANNING, user_id)
 

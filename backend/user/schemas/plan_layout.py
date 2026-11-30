@@ -119,7 +119,7 @@ class PlanLayoutWide_V1(PlanLayoutGrid_V1):
 
 
 class PlanLayoutPhone_V1(PlanLayoutGrid_V1):
-    cols: Literal[2]
+    cols: Literal[2]  # ty: ignore[incompatible-mutable-override]  # pydantic field narrowed per subclass
 
 
 class PlanLayoutCustom_V1(_Strict):

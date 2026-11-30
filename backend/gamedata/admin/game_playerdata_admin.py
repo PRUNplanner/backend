@@ -61,18 +61,18 @@ class GameFIOPlayerDataAdmin(
 
     def enqueue_refresh(self, obj: GameFIOPlayerData) -> None:
         # a reset asks for a refresh now, so the cooldown lock of the last attempt must not swallow it
-        GamedataCacheManager.delete_fio_refresh_lock(obj.user_id)  # ty: ignore[unresolved-attribute]
-        gamedata_refresh_user_fiodata.delay(obj.user_id)  # ty: ignore[unresolved-attribute]
+        GamedataCacheManager.delete_fio_refresh_lock(obj.user_id)
+        gamedata_refresh_user_fiodata.delay(obj.user_id)
 
     def get_header(self, request: HttpRequest, obj: GameFIOPlayerData) -> list[Fact]:
         return [
             {
                 'label': 'User',
                 'value': str(obj.user),
-                'href': reverse('admin:user_user_change', args=[obj.user_id]),  # ty: ignore[unresolved-attribute]
+                'href': reverse('admin:user_user_change', args=[obj.user_id]),
             },
             # what the user's profile shows comes from this, not from the refresh status alone
-            {'label': 'FIO answer', 'value': obj.get_fio_status_code_display() or 'none yet'},  # ty: ignore[unresolved-attribute]
+            {'label': 'FIO answer', 'value': obj.get_fio_status_code_display() or 'none yet'},
             *self.automation_facts(obj),
         ]
 
@@ -82,7 +82,7 @@ class GameFIOPlayerDataAdmin(
         try:
             for data in queryset.select_related('user').only('uuid', 'user__prun_username', 'user__fio_apikey'):
                 if data.user._has_fio_credentials():
-                    gamedata_refresh_user_fiodata.delay(data.user_id)  # ty: ignore[unresolved-attribute]
+                    gamedata_refresh_user_fiodata.delay(data.user_id)
                     queued += 1
         except Exception:
             logger.exception('admin_fio_refresh_queue_failed')

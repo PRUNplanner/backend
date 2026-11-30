@@ -3,6 +3,7 @@ import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import timedelta
+from typing import cast
 
 from analytics.models import AnalyticsPlanAggregate
 from django.db.models import Count, Value
@@ -261,8 +262,10 @@ class PlanInsightAggregatorService:
                     'users': len(building.users),
                     'percentage': round(building_plans / total_plans * 100, 2),
                     'median_amount': _median(building.amounts),
-                    'recipes': sorted(recipes, key=lambda r: (-r['plans'], r['recipe_id'])),
-                    'mixes': sorted(mixes, key=lambda m: (-m['plans'], m['recipe_ids']))[: self.V2_TOP_MIXES],
+                    'recipes': sorted(recipes, key=lambda r: (-cast(int, r['plans']), r['recipe_id'])),
+                    'mixes': sorted(mixes, key=lambda m: (-cast(int, m['plans']), m['recipe_ids']))[
+                        : self.V2_TOP_MIXES
+                    ],
                 }
             )
 

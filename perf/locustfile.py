@@ -14,7 +14,7 @@ import random
 from pathlib import Path
 
 # locust is installed by uvx at run time (perf/run.sh), not in the project environment
-from locust import HttpUser, between, task  # ty:ignore[unresolved-import]
+from locust import HttpUser, between, task  # ty:ignore[import-not-found]
 
 TARGETS = json.loads(Path(os.environ['PERF_TARGETS']).read_text())
 PLANETS: list[str] = TARGETS['planets']
