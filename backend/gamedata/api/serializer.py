@@ -24,7 +24,7 @@ from gamedata.models import (
 )
 from rest_framework import serializers
 
-CXPC_EXCHANGES = ['AI1', 'CI1', 'IC1', 'NC1', 'UNIVERSE']
+CXPC_EXCHANGES = ['AI1', 'CI1', 'IC1', 'NC1', 'CI2', 'NC2', 'UNIVERSE']
 
 WORKFORCE_ORDER = ['PIONEER', 'SETTLER', 'TECHNICIAN', 'ENGINEER', 'SCIENTIST']
 WF_INDEX_MAP = {level: i for i, level in enumerate(WORKFORCE_ORDER)}

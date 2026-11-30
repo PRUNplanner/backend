@@ -74,14 +74,23 @@ class TestGameExchangeViewSet:
         exchange_analytics_factory(ticker='VOID', exchange_code='BAD_EXC')
 
         exchange_factory(ticker_id='FE.NC1', ticker='FE', exchange_code='NC1', ask=12.5, bid=11.5, supply=5, demand=42)
+        # CI2 and NC2 are served like the four, live order book included
+        exchange_analytics_factory(ticker='OVE', exchange_code='CI2', calendar_date=now, vwap_7d=30, avg_traded_7d=2)
+        exchange_analytics_factory(ticker='DW', exchange_code='NC2', calendar_date=now, vwap_7d=0, avg_traded_7d=0)
+        exchange_factory(ticker_id='OVE.CI2', ticker='OVE', exchange_code='CI2', ask=31, bid=29, supply=7, demand=3)
 
         response = api_client.get(_exchange_list_url())
 
         assert response.status_code == 200
         data = response.data
-        assert len(data) == 3
+        assert len(data) == 5
 
         results = {item['ticker']: item for item in data}
+        assert results['OVE']['ticker_id'] == 'OVE.CI2'
+        assert results['OVE']['exchange_status'] == 'ACTIVE'
+        assert (results['OVE']['ask'], results['OVE']['bid'], results['OVE']['supply']) == (31, 29, 7)
+        assert results['DW']['ticker_id'] == 'DW.NC2'
+        assert results['DW']['exchange_status'] == 'INACTIVE'
 
         assert results['FUEL']['exchange_status'] == 'STALE'
         assert results['FE']['exchange_status'] == 'ACTIVE'
@@ -118,6 +127,7 @@ class TestGameExchangeViewSet:
         cxpc('AI1', days_ago=0, volume=100, traded=10)
         cxpc('AI1', days_ago=2, volume=300, traded=10)
         cxpc('CI1', days_ago=3, volume=50, traded=5)  # nothing traded today: the last price carries forward
+        cxpc('CI2', days_ago=1, volume=900, traded=3)  # own row, but not part of UNIVERSE
 
         with patch('gamedata.tasks.gamedata_warm_market_summary.delay'):
             assert refresh_exchange_analytics() is True
@@ -125,8 +135,11 @@ class TestGameExchangeViewSet:
         rows = api_client.get(_exchange_list_url()).data
         by_exchange = {row['exchange_code']: row for row in rows}
 
-        assert len(rows) == len(by_exchange) == 5
-        assert sorted(by_exchange) == ['AI1', 'CI1', 'IC1', 'NC1', 'UNIVERSE']
+        assert len(rows) == len(by_exchange) == 7
+        assert sorted(by_exchange) == ['AI1', 'CI1', 'CI2', 'IC1', 'NC1', 'NC2', 'UNIVERSE']
+        assert by_exchange['CI2']['sum_traded_7d'] == 3
+        assert by_exchange['CI2']['vwap_7d'] == 300
+        assert by_exchange['NC2']['exchange_status'] == 'INACTIVE'
         assert by_exchange['AI1']['traded_daily'] == 10
         assert by_exchange['AI1']['vwap_daily'] == 10
         assert by_exchange['AI1']['sum_traded_7d'] == 20
@@ -135,7 +148,9 @@ class TestGameExchangeViewSet:
         assert by_exchange['CI1']['vwap_daily'] == 10
         assert by_exchange['NC1']['vwap_7d'] == 0
         assert by_exchange['NC1']['exchange_status'] == 'INACTIVE'
+        # AI1 + CI1 only: the CI2 trade stays out of UNIVERSE
         assert by_exchange['UNIVERSE']['sum_traded_7d'] == 25
+        assert by_exchange['UNIVERSE']['vwap_7d'] == 18
 
     def test_list_empty_database_returns_empty_list(self, api_client: APIClient) -> None:
         response = api_client.get(_exchange_list_url())

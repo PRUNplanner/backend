@@ -271,7 +271,7 @@ class GameExchangeViewSet(viewsets.GenericViewSet, mixins.ListModelMixin):
         fmt = getattr(request.accepted_renderer, 'format', 'json')
 
         def fetch_data():
-            target_exchanges = ['AI1', 'NC1', 'CI1', 'IC1', 'UNIVERSE']
+            target_exchanges = ['AI1', 'NC1', 'CI1', 'IC1', 'CI2', 'NC2', 'UNIVERSE']
             two_days_ago = timezone.now().date() - timedelta(days=2)
 
             qs = (
@@ -310,7 +310,7 @@ class GameExchangeViewSet(viewsets.GenericViewSet, mixins.ListModelMixin):
                 )
             )
 
-            live_exchanges = ['AI1', 'NC1', 'CI1', 'IC1']
+            live_exchanges = ['AI1', 'NC1', 'CI1', 'IC1', 'CI2', 'NC2']
             live_data = GameExchange.objects.filter(exchange_code__in=live_exchanges).values(
                 'ticker', 'exchange_code', 'ask', 'bid', 'supply', 'demand'
             )
